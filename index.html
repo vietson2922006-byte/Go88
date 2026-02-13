@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Go88 - Tài Xỉu MD5</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #000; font-family: 'Arial', sans-serif; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; color: white; }
+        
+        #main-container { width: 100vw; height: 100vh; background: radial-gradient(circle, #5e0000, #000); position: relative; display: flex; flex-direction: column; align-items: center; }
+
+        /* --- THANH LOADING NGANG --- */
+        #loading-screen { position: absolute; inset: 0; z-index: 100; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .load-bar-bg { width: 70%; height: 10px; background: #222; border-radius: 20px; border: 1px solid #d4af37; overflow: hidden; margin-top: 20px; }
+        #load-progress { width: 0%; height: 100%; background: linear-gradient(90deg, #ff0000, #ffd700); box-shadow: 0 0 10px #ff0; transition: width 0.1s; }
+
+        /* --- GIAO DIỆN GAME --- */
+        #game-screen { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; }
+        
+        .header-go88 { width: 100%; padding: 10px 20px; display: flex; justify-content: space-between; background: rgba(0,0,0,0.7); border-bottom: 2px solid #d4af37; color: gold; font-weight: bold; }
+
+        .table-go88 {
+            position: relative;
+            width: 95%;
+            height: 280px;
+            background: url('https://www.transparenttextures.com/patterns/dark-leather.png'), #700000;
+            border: 5px solid #d4af37;
+            border-radius: 150px;
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-between; /* Đẩy Tài Xỉu ra 2 biên */
+            align-items: center;
+            padding: 0 30px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 30px #000;
+        }
+
+        /* Nút cược tròn kiểu Go88 */
+        .bet-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 4px solid #d4af37;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #444, #000);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            cursor: pointer;
+        }
+        .bet-circle.tai { border-color: #00f2ff; }
+        .bet-circle.xiu { border-color: #ff004c; }
+        .label { font-size: 28px; font-weight: 900; }
+
+        /* Đĩa xúc xắc ở giữa */
+        #plate {
+            width: 130px;
+            height: 130px;
+            background: #eee;
+            border-radius: 50%;
+            border: 8px solid #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .dice-group { display: flex; gap: 5px; }
+        .dice { width: 30px; height: 30px; background: white; border: 1px solid #999; border-radius: 4px; display: flex; justify-content: center; align-items: center; color: black; font-weight: bold; font-size: 18px; }
+
+        .btn-action {
+            margin-top: 40px;
+            padding: 12px 60px;
+            background: linear-gradient(to bottom, #ffd700, #8a6d3b);
+            border: 2px solid #fff;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px #000;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div id="main-container">
+    <div id="loading-screen">
+        <h2 style="color: gold; letter-spacing: 5px;">GO88</h2>
+        <div class="load-bar-bg"><div id="load-progress"></div></div>
+        <p style="margin-top: 10px; color: #888;">Đang tải dữ liệu... <span id="pc">0</span>%</p>
+    </div>
+
+    <div id="game-screen">
+        <div class="header-go88">
+            <span>👤 VIETSON_PRO</span>
+            <span>💰 88.000.000đ</span>
+        </div>
+
+        <div class="table-go88">
+            <div class="bet-circle tai">
+                <span class="label" style="color: #00f2ff;">TÀI</span>
+                <small style="color: #fff; font-size: 10px;">1 ăn 1.98</small>
+            </div>
+
+            <div id="plate">
+                <div class="dice-group">
+                    <div class="dice" id="d1">1</div>
+                    <div class="dice" id="d2">1</div>
+                    <div class="dice" id="d3">1</div>
+                </div>
+            </div>
+
+            <div class="bet-circle xiu">
+                <span class="label" style="color: #ff004c;">XỈU</span>
+                <small style="color: #fff; font-size: 10px;">1 ăn 1.98</small>
+            </div>
+        </div>
+
+        <h3 id="res-txt" style="margin-top: 20px; color: yellow; height: 30px;"></h3>
+        <button class="btn-action" onclick="lac()">LẮC</button>
+    </div>
+</div>
+
+<script>
+    // Loading
+    let p = 0;
+    let itv = setInterval(() => {
+        p += 2;
+        document.getElementById('load-progress').style.width = p + '%';
+        document.getElementById('pc').innerText = p;
+        if(p>=100){
+            clearInterval(itv);
+            document.getElementById('loading-screen').style.display='none';
+            document.getElementById('game-screen').style.display='flex';
+        }
+    }, 40);
+
+    // Game
+    function lac() {
+        document.getElementById('res-txt').innerText = "ĐANG LẮC...";
+        let count = 0;
+        let run = setInterval(() => {
+            document.getElementById('d1').innerText = Math.floor(Math.random()*6)+1;
+            document.getElementById('d2').innerText = Math.floor(Math.random()*6)+1;
+            document.getElementById('d3').innerText = Math.floor(Math.random()*6)+1;
+            count++;
+            if(count > 15) {
+                clearInterval(run);
+                tinhDiem();
+            }
+        }, 50);
+    }
+
+    function tinhDiem() {
+        let v1 = Math.floor(Math.random()*6)+1;
+        let v2 = Math.floor(Math.random()*6)+1;
+        let v3 = Math.floor(Math.random()*6)+1;
+        let s = v1+v2+v3;
+        document.getElementById('d1').innerText = v1;
+        document.getElementById('d2').innerText = v2;
+        document.getElementById('d3').innerText = v3;
+        let ketqua = (s >= 11) ? "TÀI" : "XỈU";
+        document.getElementById('res-txt').innerText = `KẾT QUẢ: ${ketqua} (${s} ĐIỂM)`;
+    }
+</script>
+</body>
+</html>
